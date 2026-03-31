@@ -1,0 +1,168 @@
+{% extends 'disaster/base.html' %}
+
+{% block title %}Prediction Details - Disaster Prediction System{% endblock %}
+
+{% block content %}
+<div class="page-header animate-fade-in">
+    <div>
+        <h1 class="mb-2"><i class="fas fa-file-waveform text-accentme-2"></i> Analysis Report #{{ prediction.pk }}</h1>
+        <p class="text-muted">Detailed risk assessment and sensor feedback data</p>
+    </div>
+</div>
+
+<div class="row animate-fade-in stagger-1">
+    <div class="col-lg-8">
+        <div class="glass-card mb-4">
+            <div class="p-4">
+                <div class="row mb-5 g-4 text-center text-md-start">
+                    <div class="col-md-6 border-end" style="border-color: #e2e8f0 !important;">
+                        <label class="small text-uppercase fw-bold text-muted mb-2 d-block">Identified Threat</label>
+                        <h2 class="fw-bold text-accent">{{ prediction.disaster_type|title }}</h2>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="small text-uppercase fw-bold text-muted mb-2 d-block">Computed Risk Level</label>
+                        <span class="risk-{{ prediction.risk_level }} h4 px-4 py-2 d-inline-block">
+                            {{ prediction.risk_level|upper }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="row mb-5 g-4">
+                    <div class="col-md-4">
+                        <div class="p-3 rounded-3" style="background: #f1f5f9; border: 1px solid #e2e8f0;">
+                            <label class="small text-muted text-uppercase fw-bold d-block mb-1">Latitude</label>
+                            <h5 class="mb-0">{{ prediction.latitude|floatformat:4 }}°</h5>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 rounded-3" style="background: #f1f5f9; border: 1px solid #e2e8f0;">
+                            <label class="small text-muted text-uppercase fw-bold d-block mb-1">Longitude</label>
+                            <h5 class="mb-0">{{ prediction.longitude|floatformat:4 }}°</h5>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 rounded-3" style="background: #f1f5f9; border: 1px solid #e2e8f0;">
+                            <label class="small text-muted text-uppercase fw-bold d-block mb-1">Magnitude</label>
+                            <h5 class="mb-0 d-flex align-items-center gap-2">
+                                <i class="fas fa-wave-square text-warning small"></i>
+                                {{ prediction.magnitude|floatformat:1 }}
+                            </h5>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-5">
+                    <label class="small text-muted text-uppercase fw-bold d-block mb-3">Model Confidence Score</label>
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="progress flex-grow-1" style="height: 12px; background: #f1f5f9; border-radius: 6px;">
+                            <div class="progress-bar bg-accent" role="progressbar" style="width: {{ prediction.confidence|floatformat:0 }}%; border-radius: 6px;"></div>
+                        </div>
+                        <h4 class="mb-0 fw-bold">{{ prediction.confidence|floatformat:1 }}%</h4>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-4 border border-secondary" style="background: rgba(99, 102, 241, 0.05);">
+                    <h5 class="mb-3 fw-bold small text-uppercase opacity-75"><i class="fas fa-microchip me-2"></i> AI Engine Insights</h5>
+                    <p class="mb-0 text-muted">
+                        Analysis generated using <strong>{{ prediction.model_used.algorithm_name|default:"XGBoost Hybrid" }}</strong>. 
+                        The model identified patterns congruent with high-seismic energy discharge in this region.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sensor Data -->
+        <h5 class="fw-bold mb-4 opacity-75"><i class="fas fa-satellite-dish me-2 text-accent"></i> Real-time Telemetry</h5>
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="glass-card text-center py-4 border-bottom border-3 border-primary">
+                    <i class="fas fa-vibration fa-2x mb-3 text-primary opacity-75"></i>
+                    <h6 class="text-muted small text-uppercase">Vibration</h6>
+                    <h3 class="fw-bold mb-0">{{ sensor_vibration|floatformat:2 }}<span class="small opacity-50 ms-1">Hz</span></h3>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="glass-card text-center py-4 border-bottom border-3 border-success">
+                    <i class="fas fa-arrows-to-circle fa-2x mb-3 text-success opacity-75"></i>
+                    <h6 class="text-muted small text-uppercase">GPS Drift</h6>
+                    <h3 class="fw-bold mb-0">{{ sensor_gps|floatformat:2 }}<span class="small opacity-50 ms-1">cm</span></h3>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="glass-card text-center py-4 border-bottom border-3 border-warning">
+                    <i class="fas fa-atom fa-2x mb-3 text-warning opacity-75"></i>
+                    <h6 class="text-muted small text-uppercase">Atm. Radon</h6>
+                    <h3 class="fw-bold mb-0">{{ sensor_radon|floatformat:2 }}<span class="small opacity-50 ms-2">Bq</span></h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Impact Map -->
+        <div class="glass-card mb-4">
+            <h5 class="fw-bold mb-4"><i class="fas fa-map-location-dot me-2 text-accent"></i> Impact Projection Zone</h5>
+            <div class="rounded-3 overflow-hidden shadow-lg" style="height: 500px; z-index: 1;">
+                {{ map_html|safe }}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <!-- Building Damage Analysis -->
+        <div class="glass-card mb-4">
+            <h5 class="fw-bold mb-4"><i class="fas fa-building-circle-exclamation text-danger me-2"></i> Structural Impact</h5>
+            <div class="p-3 mb-3 rounded-3 d-flex align-items-center justify-content-between" style="background: rgba(239, 68, 68, 0.1);">
+                <div>
+                    <h6 class="mb-0 fw-bold">Severe Damage</h6>
+                    <small class="text-muted">Total Collapse Risk</small>
+                </div>
+                <h4 class="mb-0 fw-bold text-danger">{{ severe_count }}</h4>
+            </div>
+            <div class="p-3 mb-3 rounded-3 d-flex align-items-center justify-content-between" style="background: rgba(245, 158, 11, 0.1);">
+                <div>
+                    <h6 class="mb-0 fw-bold">Moderate Damage</h6>
+                    <small class="text-muted">Refurbishment Needed</small>
+                </div>
+                <h4 class="mb-0 fw-bold text-warning">{{ moderate_count }}</h4>
+            </div>
+            <div class="p-3 rounded-3 d-flex align-items-center justify-content-between" style="background: rgba(16, 185, 129, 0.1);">
+                <div>
+                    <h6 class="mb-0 fw-bold">Minor Damage</h6>
+                    <small class="text-muted">Cosmetic/Surface Only</small>
+                </div>
+                <h4 class="mb-0 fw-bold text-success">{{ minor_count }}</h4>
+            </div>
+        </div>
+
+        <!-- Emergency Contacts -->
+        {% if closest_hospitals %}
+        <div class="glass-card mb-4 bg-primary bg-opacity-10 border-primary border-opacity-25">
+            <h5 class="fw-bold mb-4"><i class="fas fa-truck-medical text-primary me-2"></i> Rapid Response</h5>
+            <div class="list-group list-group-flush bg-transparent">
+                {% for hosp in closest_hospitals %}
+                <div class="list-group-item bg-transparent border-secondary px-0 py-3">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h6 class="fw-bold mb-0">{{ hosp.name }}</h6>
+                        <span class="badge bg-primary rounded-pill small">{{ hosp.beds }} Beds</span>
+                    </div>
+                    <p class="small text-muted mb-3"><i class="fas fa-phone me-2"></i> {{ hosp.phone|default:"+1 (800) EMERGENCY" }}</p>
+                    <a href="{% url 'hospital:hospital_detail' hosp.pk %}" class="btn btn-sm btn-outline-primary w-100">
+                        Hospital Details
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="d-grid gap-3">
+            <a href="{% url 'disaster:prediction' %}" class="btn btn-primary py-3 fw-bold">
+                <i class="fas fa-plus me-2"></i> New Prediction
+            </a>
+            <a href="{% url 'disaster:dashboard' %}" class="btn btn-outline-primary py-3">
+                <i class="fas fa-chart-line me-2"></i> Open Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

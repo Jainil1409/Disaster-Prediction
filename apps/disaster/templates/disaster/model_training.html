@@ -1,0 +1,69 @@
+{% extends 'disaster/base.html' %}
+
+{% block title %}Model Training - Disaster Prediction System{% endblock %}
+
+{% block content %}
+<div class="page-header animate-fade-in stagger-1">
+    <div>
+        <h1><i class="fas fa-microchip text-accent"></i> Core Neural Engine</h1>
+        <p class="text-muted">Re-train and optimize machine learning models on updated datasets</p>
+    </div>
+</div>
+
+<div class="row animate-fade-in stagger-2">
+    <div class="col-lg-8 mx-auto">
+        <div class="glass-card mb-5">
+            <div class="p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-5 p-4 rounded-4" style="background: #f1f5f9; border: 1px solid #e2e8f0;">
+                        <div class="form-check form-switch d-flex align-items-center gap-3">
+                            <input class="form-check-input" type="checkbox" role="switch" id="quickMode" name="quick_mode" style="width: 3em; height: 1.5em; cursor: pointer;">
+                            <label class="form-check-label" for="quickMode">
+                                <h5 class="mb-0 fw-bold text-accent"><i class="fas fa-bolt me-2"></i> Quick Calibration Mode</h5>
+                                <p class="small text-muted mb-0">Reduced parameters for rapid architectural validation (2-5 mins)</p>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="d-grid shadow-lg">
+                        <button type="submit" class="btn btn-primary py-4 rounded-4 fw-bold text-uppercase letter-spacing-1">
+                            <i class="fas fa-play-circle me-2"></i> Initiate Global Training
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="row g-4 animate-fade-in stagger-3">
+            <div class="col-md-6">
+                <div class="glass-card h-100 p-4">
+                    <h6 class="text-accent small text-uppercase fw-bold mb-4"><i class="fas fa-brain me-2"></i> Model Architecture</h6>
+                    <div class="d-flex flex-column gap-3">
+                        <div class="d-flex justify-content-between align-items-center p-2 rounded-3" style="background: #f1f5f9; border: 1px solid #e2e8f0;">
+                            <span class="small opacity-75">Classification Ensemble</span>
+                            <span class="badge bg-secondary opacity-50">RF, Logistic, SVM</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center p-2 rounded-3" style="background: #f1f5f9; border: 1px solid #e2e8f0;">
+                            <span class="small opacity-75">Regression Pipeline</span>
+                            <span class="badge bg-secondary opacity-50">XGBoost, Ridge</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="glass-card h-100 p-4">
+                    <h6 class="text-accent small text-uppercase fw-bold mb-4"><i class="fas fa-database me-2"></i> Data Requirements</h6>
+                    <ul class="list-unstyled small text-muted mb-0">
+                        <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i> <code>earthquakeUSCS.csv</code></li>
+                        <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i> <code>flood_risk_india.csv</code></li>
+                        <li><i class="fas fa-check-circle text-success me-2"></i> <code>pacific_cyclone.csv</code></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

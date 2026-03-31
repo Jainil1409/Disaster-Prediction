@@ -1,0 +1,89 @@
+{% extends 'disaster/base.html' %}
+
+{% block title %}Disaster History - Disaster Prediction System{% endblock %}
+
+{% block content %}
+<div class="page-header animate-fade-in stagger-1">
+    <div>
+        <h1><i class="fas fa-book-sparkles text-accent"></i> Global Archives</h1>
+        <p class="text-muted">Historical records of verified seismic and atmospheric events</p>
+    </div>
+</div>
+
+<div class="row mb-5 animate-fade-in stagger-2">
+    <div class="col-12">
+        <div class="glass-card">
+            <div class="p-1">
+                <h6 class="small text-muted text-uppercase fw-bold mb-4 p-2"><i class="fas fa-sliders-h me-2"></i> Refine Archives</h6>
+                <form method="get" class="row g-3 p-2">
+                    <div class="col-md-4">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-filter opacity-50"></i></span>
+                            {{ filter_form.disaster_type }}
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-wave-square opacity-50"></i></span>
+                            {{ filter_form.min_magnitude }}
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <button type="submit" class="btn btn-primary w-100 h-100 fw-bold">
+                            APPLY FILTERS
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row animate-fade-in stagger-3">
+    <div class="col-12">
+        <div class="glass-card">
+            <div class="p-1">
+                <h5 class="fw-bold mb-4 p-2"><i class="fas fa-list-ul text-accent me-2"></i> Verified Historical Events</h5>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr class="text-muted small text-uppercase">
+                                <th class="border-0">Event Type</th>
+                                <th class="border-0">Location</th>
+                                <th class="border-0">Region</th>
+                                <th class="border-0">Magnitude</th>
+                                <th class="border-0">Timestamp</th>
+                                <th class="border-0">Depth</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for disaster in disasters %}
+                            <tr class="border-bottom border-secondary border-opacity-10">
+                                <td>
+                                    <span class="badge" style="background: rgba(99, 102, 241, 0.1); color: #6366f1;">
+                                        {{ disaster.disaster_type|title }}
+                                    </span>
+                                </td>
+                                <td class="fw-bold">{{ disaster.location|default:"Marine/Deep Sea" }}</td>
+                                <td class="small opacity-75">{{ disaster.country|default:"International" }}</td>
+                                <td><span class="fw-bold text-accent">{{ disaster.magnitude|floatformat:2 }}</span></td>
+                                <td class="small">{{ disaster.date|date:"Y-m-d" }} <span class="text-muted">{{ disaster.time|time:"H:i" }}</span></td>
+                                <td class="small text-muted">{{ disaster.depth|floatformat:0 }} km</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-5">
+                                    <i class="fas fa-inbox fa-3x mb-3 opacity-25"></i><br>
+                                    No historical events found for the selected criteria.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

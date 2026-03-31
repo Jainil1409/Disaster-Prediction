@@ -1,0 +1,53 @@
+{% extends 'disaster/base.html' %}
+
+{% block title %}Hospital List - Disaster Prediction System{% endblock %}
+
+{% block content %}
+<div class="main-header">
+    <h1><i class="fas fa-hospital"></i> Hospital Network</h1>
+    <p>Complete list of hospitals in the emergency response network</p>
+</div>
+<!-- Interactive Map Container -->
+<div class="card mb-4" style="border: none; box-shadow: 0 2px 10px rgba(0,0,0,0.05); border-radius: 12px; overflow: hidden;">
+    <div class="card-body p-0">
+        <h5 class="card-title p-3 m-0 bg-light border-bottom">
+            <i class="fas fa-map-marked-alt"></i> Interactive Hospitals Map
+        </h5>
+        <div style="width: 100%; height: 500px;">
+            {{ map_html|safe }}
+        </div>
+    </div>
+</div>
+<div class="row">
+    {% for hospital in hospitals %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100" style="border: none; box-shadow: 0 2px 10px rgba(0,0,0,0.05); border-radius: 12px; overflow: hidden;">
+            <div class="card-body">
+                <h5 class="card-title">{{ hospital.name }}</h5>
+                <p class="text-muted mb-2">
+                    <i class="fas fa-map-marker-alt"></i> {{ hospital.city }}, {{ hospital.state }}
+                </p>
+                <p class="text-muted mb-2">
+                    <i class="fas fa-bed"></i> {{ hospital.beds|default:"N/A" }} Beds
+                </p>
+                <p class="text-muted mb-2">
+                    <i class="fas fa-phone"></i> {{ hospital.phone|default:"N/A" }}
+                </p>
+                {% if hospital.helipad %}
+                <p class="text-success mb-3">
+                    <i class="fas fa-helicopter"></i> Helipad Available
+                </p>
+                {% endif %}
+                <a href="{% url 'hospital:hospital_detail' hospital.pk %}" class="btn btn-primary btn-sm">
+                    View Details
+                </a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center text-muted">
+        <p>No hospitals available</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,184 @@
+{% extends 'disaster/base.html' %}
+
+{% block title %}Dashboard - Disaster Prediction System{% endblock %}
+
+{% block content %}
+<div class="page-header animate-fade-in stagger-1">
+    <div>
+        <h1><i class="fas fa-chart-line"></i> Analytics Dashboard</h1>
+        <p class="text-muted">Comprehensive disaster prediction analytics and statistics</p>
+    </div>
+</div>
+
+<div class="row mb-4 animate-fade-in stagger-2">
+    <div class="col-md-3">
+        <div class="glass-card h-100">
+            <h3 class="text-muted small text-uppercase fw-bold mb-3">Total Predictions</h3>
+            <h2 class="display-6 fw-bold text-primary">{{ stats.total_predictions }}</h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="glass-card h-100" style="border-left: 4px solid #ef4444;">
+            <h3 class="text-muted small text-uppercase fw-bold mb-3">High Risk</h3>
+            <h2 class="display-6 fw-bold" style="color: #ef4444;">{{ stats.high_risk }}</h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="glass-card h-100" style="border-left: 4px solid #f59e0b;">
+            <h3 class="text-muted small text-uppercase fw-bold mb-3">Medium Risk</h3>
+            <h2 class="display-6 fw-bold" style="color: #f59e0b;">{{ stats.medium_risk }}</h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="glass-card h-100" style="border-left: 4px solid #10b981;">
+            <h3 class="text-muted small text-uppercase fw-bold mb-3">Low Risk</h3>
+            <h2 class="display-6 fw-bold" style="color: #10b981;">{{ stats.low_risk }}</h2>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4 animate-fade-in stagger-3">
+    <div class="col-lg-6 mb-4 mb-lg-0">
+        <div class="glass-card h-100">
+            <h5 class="fw-bold mb-4">Predictions by Type</h5>
+            <canvas id="typeChart"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="glass-card h-100">
+            <h5 class="fw-bold mb-4">Risk Distribution</h5>
+            <div style="max-height: 250px; position: relative;">
+                <canvas id="riskChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if earth_map_html %}
+<div class="glass-card mb-4 animate-fade-in">
+    <h5 class="fw-bold mb-4">Global Earthquake 3D Viewer</h5>
+    <div class="rounded-3 overflow-hidden">
+        {{ earth_map_html|safe }}
+    </div>
+</div>
+{% endif %}
+
+<div class="glass-card animate-fade-in">
+    <h5 class="fw-bold mb-4">
+        <i class="fas fa-list"></i> Recent Predictions
+    </h5>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Type</th>
+                    <th>Location</th>
+                    <th>Magnitude</th>
+                    <th>Risk Level</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pred in recent_predictions %}
+                <tr>
+                    <td class="fw-bold"><a href="{% url 'disaster:prediction_detail' pred.pk %}" class="text-accent text-decoration-none">#{{ pred.pk }}</a></td>
+                    <td>
+                        <span class="badge" style="background: rgba(99, 102, 241, 0.1); color: #6366f1; border: 1px solid rgba(99, 102, 241, 0.2);">
+                            {{ pred.disaster_type|title }}
+                        </span>
+                    </td>
+                    <td class="small">{{ pred.latitude|floatformat:2 }}, {{ pred.longitude|floatformat:2 }}</td>
+                    <td>{{ pred.magnitude|floatformat:2 }}</td>
+                    <td>
+                        <span class="risk-{{ pred.risk_level }} small px-2 py-1">
+                            {{ pred.risk_level|upper }}
+                        </span>
+                    </td>
+                    <td class="text-muted small">{{ pred.created_at|date:"M d, H:i" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-4">No predictions available</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    Chart.defaults.color = '#64748b';
+    Chart.defaults.font.family = "'Inter', sans-serif";
+
+    // Risk Distribution Chart
+    const riskCtx = document.getElementById('riskChart').getContext('2d');
+    new Chart(riskCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['High Risk', 'Medium Risk', 'Low Risk'],
+            datasets: [{
+                data: [
+                    Number('{{ stats.high_risk|default:0 }}'), 
+                    Number('{{ stats.medium_risk|default:0 }}'), 
+                    Number('{{ stats.low_risk|default:0 }}')
+                ],
+                backgroundColor: ['#ef4444', '#f59e0b', '#10b981'],
+                borderColor: '#ffffff',
+                borderWidth: 4,
+                hoverOffset: 15
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'right',
+                    labels: { padding: 20, usePointStyle: true }
+                }
+            },
+            cutout: '70%'
+        }
+    });
+
+    // Predictions by Type Chart
+    const typeCtx = document.getElementById('typeChart').getContext('2d');
+    // Safely parse the JSON structure from Django
+    const rawTypeData = '{{ stats.by_type_json|safe|default:"{}" }}';
+    let typeData = {};
+    try {
+        typeData = JSON.parse(rawTypeData.replace(/&quot;/g, '"'));
+    } catch (e) {
+        // Fallback for direct object if json_script isn't used
+        typeData = {{ stats.by_type|safe|default:"{}" }};
+    }
+
+    new Chart(typeCtx, {
+        type: 'bar',
+        data: {
+            labels: Object.keys(typeData).map(k => k.charAt(0).toUpperCase() + k.slice(1)),
+            datasets: [{
+                label: 'Count',
+                data: Object.values(typeData),
+                backgroundColor: '#6366f1',
+                borderRadius: 8,
+                maxBarThickness: 40
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+                x: { grid: { display: false } }
+            },
+            plugins: { legend: { display: false } }
+        }
+    });
+</script>
+{% endblock %}
+
+

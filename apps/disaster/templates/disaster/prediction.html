@@ -1,0 +1,149 @@
+{% extends 'disaster/base.html' %}
+
+{% block title %}Make Prediction - Disaster Prediction System{% endblock %}
+
+{% block content %}
+<div class="page-header animate-fade-in">
+    <div>
+        <h1><i class="fas fa-magnifying-glass-chart"></i> Make Prediction</h1>
+        <p class="text-muted">Enter location details to predict disaster type and magnitude</p>
+    </div>
+</div>
+
+<div class="row mb-4 animate-fade-in stagger-1">
+    <div class="col-12">
+        <div class="glass-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0"><i class="fas fa-hand-pointer text-accent me-2"></i> Select Location on Map</h5>
+            </div>
+            <div id="interactive-map" class="rounded-3 shadow-lg" style="height: 400px; z-index: 1;"></div>
+        </div>
+    </div>
+</div>
+
+<div class="row animate-fade-in stagger-2">
+    <div class="col-lg-8">
+        <div class="glass-card mb-4">
+            <div class="p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-4">
+                        <label for="{{ form.disaster_type.id_for_label }}" class="form-label fw-bold text-muted small text-uppercase">
+                            <i class="fas fa-wind me-1"></i> Disaster Type
+                        </label>
+                        {{ form.disaster_type }}
+                        {% if form.disaster_type.errors %}
+                        <div class="invalid-feedback d-block">{{ form.disaster_type.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label for="{{ form.latitude.id_for_label }}" class="form-label fw-bold text-muted small text-uppercase">
+                                <i class="fas fa-map-pin me-1"></i> Latitude
+                            </label>
+                            {{ form.latitude }}
+                            {% if form.latitude.errors %}
+                            <div class="invalid-feedback d-block">{{ form.latitude.errors }}</div>
+                            {% endif %}
+                            <small class="text-muted d-block mt-2">Range: -90 to 90</small>
+                        </div>
+
+                        <div class="col-md-6 mb-4">
+                            <label for="{{ form.longitude.id_for_label }}" class="form-label fw-bold text-muted small text-uppercase">
+                                <i class="fas fa-map-pin me-1"></i> Longitude
+                            </label>
+                            {{ form.longitude }}
+                            {% if form.longitude.errors %}
+                            <div class="invalid-feedback d-block">{{ form.longitude.errors }}</div>
+                            {% endif %}
+                            <small class="text-muted d-block mt-2">Range: -180 to 180</small>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="{{ form.magnitude.id_for_label }}" class="form-label fw-bold text-muted small text-uppercase">
+                            <i class="fas fa-wave-square me-1"></i> Magnitude
+                        </label>
+                        {{ form.magnitude }}
+                        {% if form.magnitude.errors %}
+                        <div class="invalid-feedback d-block">{{ form.magnitude.errors }}</div>
+                        {% endif %}
+                        <small class="text-muted d-block mt-2">Range: 1.0 to 9.0</small>
+                    </div>
+
+                    <div class="d-grid pt-2">
+                        <button type="submit" class="btn btn-primary d-flex align-items-center justify-content-center gap-2 py-3">
+                            <i class="fas fa-sparkles"></i> <span>Generate Risk Assessment</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="glass-card mb-4 border-start border-4 border-accent">
+            <h5 class="fw-bold mb-4">
+                <i class="fas fa-info-circle text-accent"></i> Guidelines
+            </h5>
+            <ul class="list-unstyled mb-0">
+                <li class="mb-3 d-flex gap-3">
+                    <i class="fas fa-check-circle text-success mt-1"></i>
+                    <span>Select the disaster type from the dropdown to calibrate the AI model.</span>
+                </li>
+                <li class="mb-3 d-flex gap-3">
+                    <i class="fas fa-check-circle text-success mt-1"></i>
+                    <span>Use the map above to select a precise coordinate globally.</span>
+                </li>
+                <li class="mb-3 d-flex gap-3">
+                    <i class="fas fa-check-circle text-success mt-1"></i>
+                    <span>Magnitude values above 7.0 are generally considered high-risk events.</span>
+                </li>
+                <li class="d-flex gap-3">
+                    <i class="fas fa-check-circle text-success mt-1"></i>
+                    <span>Results are generated using advanced ML models based on historical datasets.</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Dark mode tile layer
+        const map = L.map('interactive-map').setView([20.5937, 78.9629], 5);
+
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+            subdomains: 'abcd',
+            maxZoom: 19
+        }).addTo(map);
+
+        let marker = null;
+
+        map.on('click', function(e) {
+            const lat = e.latlng.lat;
+            const lng = e.latlng.lng;
+            
+            document.getElementById('latitude').value = lat.toFixed(4);
+            document.getElementById('longitude').value = lng.toFixed(4);
+            
+            if (marker) {
+                marker.setLatLng(e.latlng);
+            } else {
+                marker = L.marker(e.latlng).addTo(map);
+            }
+            
+            const magInput = document.getElementById('magnitude');
+            if(!magInput.value) {
+                magInput.value = (Math.random() * 4 + 4).toFixed(1);
+            }
+        });
+    });
+</script>
+{% endblock %}
+

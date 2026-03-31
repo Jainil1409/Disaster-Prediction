@@ -1,0 +1,60 @@
+{% extends 'disaster/base.html' %}
+
+{% block title %}Hospital System - Disaster Prediction System{% endblock %}
+
+{% block content %}
+<div class="page-header animate-fade-in">
+    <div>
+        <h1><i class="fas fa-hospital-user text-accent"></i> Hospital Network</h1>
+        <p class="text-muted">Emergency response centers and resource availability</p>
+    </div>
+</div>
+
+<div class="row animate-fade-in stagger-1">
+    <div class="col-12">
+        <div class="glass-card p-2">
+            <div id="map" class="rounded-4" style="height: 600px; z-index: 1;"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Initialize map with dark theme
+    const map = L.map('map').setView([20.5937, 78.9629], 5);
+
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; CARTO',
+        maxZoom: 19
+    }).addTo(map);
+
+    // Add hospital markers
+    const geojson = {{ geojson_data|safe }};
+    
+    geojson.features.forEach(feature => {
+        const { name, address, city, phone, beds } = feature.properties;
+        const { coordinates } = feature.geometry;
+        const [lon, lat] = coordinates;
+        
+        L.circleMarker([lat, lon], {
+            radius: 8,
+            fillColor: '#10b981',
+            color: '#fff',
+            weight: 2,
+            opacity: 1,
+            fillOpacity: 0.8
+        }).addTo(map).bindPopup(`
+            <div class="dark-popup" style="color: #333;">
+                <strong style="color: #6366f1;">${name}</strong><br>
+                <small>${address}, ${city}</small><br>
+                <div class="mt-2 text-dark">
+                    <i class="fas fa-bed me-1"></i> <strong>${beds}</strong> Available Beds<br>
+                    <i class="fas fa-phone me-1"></i> ${phone}
+                </div>
+            </div>
+        `);
+    });
+</script>
+{% endblock %}
+

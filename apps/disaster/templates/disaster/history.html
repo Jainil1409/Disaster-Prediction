@@ -1,0 +1,112 @@
+{% extends 'disaster/base.html' %}
+
+{% block title %}Prediction History - Disaster Prediction System{% endblock %}
+
+{% block content %}
+<div class="page-header animate-fade-in">
+    <div>
+        <h1><i class="fas fa-history"></i> Prediction History</h1>
+        <p class="text-muted">Review past disaster predictions and analyses</p>
+    </div>
+</div>
+
+<div class="row mb-4 animate-fade-in stagger-1">
+    <div class="col-12">
+        <div class="glass-card">
+            <h5 class="fw-bold mb-4 opacity-75"><i class="fas fa-filter me-2 text-accent"></i> Filter Records</h5>
+            <form method="get" class="row g-4 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label small text-uppercase fw-bold text-muted">Disaster Type</label>
+                    {{ form.disaster_type }}
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small text-uppercase fw-bold text-muted">Min Magnitude</label>
+                    {{ form.min_magnitude }}
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small text-uppercase fw-bold text-muted">Max Magnitude</label>
+                    {{ form.max_magnitude }}
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary w-100 py-2">
+                        <i class="fas fa-search me-1"></i> Apply Filters
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4 animate-fade-in stagger-2">
+    <div class="col-lg-12">
+        <div class="glass-card">
+            <h5 class="fw-bold mb-4"><i class="fas fa-globe-americas me-2 text-accent"></i> Global Threat Map</h5>
+            <div class="rounded-3 overflow-hidden shadow-lg" style="height: 400px; z-index: 1;">
+                {{ map_html|safe }}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="glass-card animate-fade-in stagger-3">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h5 class="fw-bold mb-0">Past Assessments</h5>
+        <span class="badge" style="background: rgba(0,0,0,0.05); color: var(--text-muted); border: 1px solid rgba(0,0,0,0.05);">{{ history|length }} Results found</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>Type</th>
+                    <th>Location</th>
+                    <th>Magnitude</th>
+                    <th>Risk Level</th>
+                    <th>Confidence</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in history %}
+                <tr>
+                    <td class="small text-muted">{{ item.created_at|date:"M d, Y H:i" }}</td>
+                    <td>
+                        <span class="badge" style="background: rgba(99, 102, 241, 0.1); color: #6366f1;">
+                            {{ item.disaster_type|title }}
+                        </span>
+                    </td>
+                    <td class="small">{{ item.latitude|floatformat:2 }}, {{ item.longitude|floatformat:2 }}</td>
+                    <td><strong>{{ item.magnitude|floatformat:1 }}</strong></td>
+                    <td>
+                        <span class="risk-{{ item.risk_level }} small px-2 py-1">
+                            {{ item.risk_level|upper }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="progress flex-grow-1" style="height: 4px; background: rgba(0,0,0,0.05);">
+                                <div class="progress-bar bg-accent" style="width: {{ item.confidence }}%;"></div>
+                            </div>
+                            <span class="small">{{ item.confidence|floatformat:0 }}%</span>
+                        </div>
+                    </td>
+                    <td class="text-end">
+                        <a href="{% url 'disaster:prediction_detail' item.pk %}" class="btn btn-sm btn-outline-primary opacity-75">
+                            Details
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center py-5 text-muted">
+                        <i class="fas fa-search-minus fa-3x mb-3 d-block opacity-25"></i>
+                        No predictions found matching your criteria.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
